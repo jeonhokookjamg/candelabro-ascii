@@ -1,6 +1,6 @@
 # Candelabro ASCII 🕯️
 
-Un candelabro de tres velas dibujado y animado solo con caracteres de texto en la terminal, en Python puro, sin librerías externas. Las llamas parpadean y el fondo tiene estrellas.
+Un candelabro de **cinco velas** con sombreado tipo 3D, dibujado solo con caracteres de texto. Al ejecutarlo **se dibuja solo, línea por línea**, y las llamas se quedan en movimiento, como en los videos de código creativo.
 
 ![Candelabro ASCII animado](candelabro.gif)
 
@@ -10,7 +10,7 @@ Un candelabro de tres velas dibujado y animado solo con caracteres de texto en l
 python3 candelabro.py
 ```
 
-Se detiene con `Ctrl + C`.
+Se detiene con `Ctrl + C`. Python puro, sin librerías externas.
 
 ## Autor
 
