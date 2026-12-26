@@ -3,49 +3,87 @@
 Autor: José Ángel Maldonado Guzmán (jeonhokookjamg)
 Ejecuta: python3 candelabro.py
 """
-import math, os, random, sys, time
+import math, random, sys, time
 
-W, H = 79, 34
-random.seed(7)
-STARS = [(random.randrange(W), random.randrange(H)) for _ in range(90)]
+W, H = 111, 46
+random.seed(11)
+STARS = [(random.randrange(W), random.randrange(H)) for _ in range(160)]
+SPARKS = [(random.randrange(W), random.randrange(26)) for _ in range(40)]
+
+def put(g, x, y, s):
+    for i, ch in enumerate(s):
+        if ch != " " and 0 <= x + i < W and 0 <= y < H:
+            g[y][x + i] = ch
+
+def flame(g, fx, fy, t, seed):
+    sway = round(math.sin(t * 5 + seed) + 0.6 * math.sin(t * 11 + seed * 2))
+    rows = [
+        "   .   ",
+        "  .*.  ",
+        " .***. ",
+        " .***. ",
+        ".*****.",
+        " ***** ",
+        " .***. ",
+        "  ***  ",
+    ]
+    for dy, row in enumerate(rows):
+        put(g, fx - 3 + (sway if dy < 4 else 0), fy + dy, row)
+    # halo de luz
+    for dy in range(-2, 10):
+        for dx in range(-11, 12):
+            d = math.hypot(dx / 1.6, dy - 3)
+            if 5.5 < d < 7 and g[fy + dy][fx + dx] == " ":
+                g[fy + dy][fx + dx] = "'"
+    # chispas que suben
+    for i in range(6):
+        p = (t * 0.35 + i / 6 + seed) % 1
+        sx = fx + round(math.sin((p * 6) + seed) * 3)
+        sy = fy - round(p * 9)
+        if 0 <= sy < H:
+            g[sy][sx] = "·" if p > 0.5 else "*"
+
+def candle(g, fx, top, bottom):
+    for y in range(top, bottom):
+        put(g, fx - 3, y, "|:::::|")
+    put(g, fx - 3, top, "|--i--|")
+    # cera escurriendo
+    for dx, ln in ((-3, 5), (3, 8), (-1, 3)):
+        for y in range(top + 1, top + 1 + ln):
+            g[y][fx + dx] = ")"
+    # plato con borde
+    put(g, fx - 8, bottom, "\\_____________/")
+    put(g, fx - 6, bottom + 1, "\\___________/")
 
 def frame(t):
     g = [[" "] * W for _ in range(H)]
     for x, y in STARS:
-        if (x + y + int(t * 2)) % 3:
+        if (x * 3 + y + int(t * 2)) % 4:
             g[y][x] = "."
     cx = W // 2
-    # llamas (parpadean con el tiempo)
-    for i, dx in enumerate((-18, 0, 18)):
-        fx, fy = cx + dx, 3 + (2 if dx else 0)
-        sway = round(math.sin(t * 6 + i * 2.1))
-        for dy, row in enumerate(["  *  ", " *** ", "*****", " *** "]):
-            for j, ch in enumerate(row):
-                if ch == "*":
-                    g[fy + dy][fx - 2 + j + (sway if dy < 2 else 0)] = "*"
-        # vela
-        for y in range(fy + 4, fy + 11):
-            for j in range(-2, 3):
-                g[y][fx + j] = "|" if abs(j) == 2 else ":"
-        g[fy + 4][fx] = "i"
-        # plato
-        for j in range(-5, 6):
-            g[fy + 11][fx + j] = "="
-    # brazos del candelabro
-    for x in range(cx - 18, cx + 19):
-        y = 19 - round(4 * math.cos((x - cx) / 18 * math.pi / 2)) if abs(x - cx) < 18 else 19
-        g[y][x] = "~"
-    for dx in (-18, 18):
-        for y in range(16, 20):
-            g[y][cx + dx] = "|"
-    # tallo central y base
-    for y in range(14, 29):
-        g[y][cx - 1] = g[y][cx + 1] = "|"
-        g[y][cx] = "#"
-    for j in range(-9, 10):
-        g[29][cx + j] = "="
-    for j in range(-13, 14):
-        g[30][cx + j] = "_"
+    # tres velas: laterales más bajas
+    flame(g, cx - 30, 8, t, 1.7);  candle(g, cx - 30, 16, 27)
+    flame(g, cx, 2, t, 0.0);       candle(g, cx, 10, 25)
+    flame(g, cx + 30, 8, t, 3.4);  candle(g, cx + 30, 16, 27)
+    # brazos curvos ornamentales
+    for side in (-1, 1):
+        for i in range(31):
+            x = cx + side * i
+            y = 30 - round(4.5 * math.sin(i / 30 * math.pi))
+            put(g, x, y, "~")
+            if i % 6 == 3:
+                put(g, x, y + 1, "o")
+        for y in range(28, 31):
+            put(g, cx + side * 30 - 1, y, "| |")
+    # tallo central con nudos
+    for y in range(26, 41):
+        put(g, cx - 2, y, "|###|")
+    for y in (29, 34, 39):
+        put(g, cx - 4, y, "(====)")
+    put(g, cx - 5, 41, "/=======\\")
+    put(g, cx - 10, 42, "/===================\\")
+    put(g, cx - 14, 43, "/===========================\\")
+    put(g, cx - 16, 44, "_______________________________")
     return "\n".join("".join(r) for r in g)
 
 if __name__ == "__main__":
